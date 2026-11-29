@@ -15,7 +15,7 @@ describe('PaymentProvider (mock szolgáltató)', () => {
     expect(await provider.charge(100000)).toEqual({ approved: true });
   });
 
-  it('100 000 Ft felett elutasítja (nincs fedezet)', async () => {
+  it('100 000 Ft felett elutasítja', async () => {
     expect(await provider.charge(100001)).toEqual({ approved: false, reason: 'INSUFFICIENT_FUNDS' });
   });
 

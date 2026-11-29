@@ -1,4 +1,4 @@
-### ===== ELŐKÉSZÍTÉS (a User Service-en, 3001) =====
+### User Service precond., 3001
 
 ### A. Reg
 POST http://localhost:3001/auth/register
@@ -14,7 +14,7 @@ Content-Type: application/json
 { "email": "elek@gmail.com", "password": "secret123" }
 
 
-### ===== RENDELÉSEK (Order Service, 3002) =====
+### Orders 3002
 
 ### 1. Rendelés leadása → 201
 # @name order
@@ -60,3 +60,36 @@ Content-Type: application/json
 ### 5. monthy -> GET elek order -> 404
 GET http://localhost:3002/orders/{{order.response.body.id}}
 Authorization: Bearer {{loginBela.response.body.accessToken}}
+
+### Payments types - Order - Payment 
+
+### 6. Nincs fedezet → 201, PAYMENT_FAILED
+POST http://localhost:3002/orders
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.accessToken}}
+
+{ "item": "Laptop", "amount": 450000 }
+
+### 7. A bank leáll → 201, CREATED (függőben)
+# @name pending
+POST http://localhost:3002/orders
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.accessToken}}
+
+{ "item": "Teszt", "amount": 99999 }
+
+### 8. A függő rendelés fizetésének újrapróbálása → 200
+POST http://localhost:3002/orders/{{pending.response.body.id}}/pay
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### 9. Rendelés a kísérletekhez
+# @name lassu
+POST http://localhost:3002/orders
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.accessToken}}
+
+{ "item": "Bögre", "amount": 2990 }
+
+### 10. A 9. rendelés fizetésének újrapróbálása
+POST http://localhost:3002/orders/{{lassu.response.body.id}}/pay
+Authorization: Bearer {{login.response.body.accessToken}}

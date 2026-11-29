@@ -1,0 +1,29 @@
+### 1. Happy case reg
+POST http://localhost:3001/auth/register
+Content-Type: application/json
+
+{ "email": "Elek@Gmail.com", "name": " Teszt Elek ", "password": "secret123" }
+
+### 2. Reg 409
+POST http://localhost:3001/auth/register
+Content-Type: application/json
+
+{ "email": "elek@gmail.com", "name": "Fasírt", "password": "secret123" }
+
+### 3. Wrong data 400
+POST http://localhost:3001/auth/register
+Content-Type: application/json
+
+{ "email": "nem-email", "name": "", "password": "123" }
+
+### 4. Plus one field sad case 400
+POST http://localhost:3001/auth/register
+Content-Type: application/json
+
+{ "email": "b@example.com", "name": "B", "password": "secret123", "isAdmin": true }
+
+### 5. Mising field 400
+POST http://localhost:3001/auth/register
+Content-Type: application/json
+
+{ "email": "c@example.com" }

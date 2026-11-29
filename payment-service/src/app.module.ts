@@ -16,7 +16,7 @@ export class HealthController {
 @Module({
   imports: [
     JwtModule.register({
-      secret: process.env.JWT_SECRET || 'dev-only-secret-change-me',
+      secret: process.env.JWT_SECRET || 'spanish inquisition',
       signOptions: { expiresIn: '1h', algorithm: 'HS256' },
       verifyOptions: { algorithms: ['HS256'] },
     }),

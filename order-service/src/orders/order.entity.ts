@@ -4,6 +4,7 @@ export interface Order {
   item: string;
   amount: number;
   status: 'CREATED' | 'PAID' | 'PAYMENT_FAILED';
+  paymentId?: string;
   createdAt: Date;
   
 }
