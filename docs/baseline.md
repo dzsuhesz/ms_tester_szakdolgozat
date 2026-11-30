@@ -237,3 +237,78 @@ Tests:       14 passed, 14 total
 Snapshots:   0 total
 Time:        7.081 s, estimated 15 s
 Ran all test suites matching /integration/i.
+
+### 5. Contract tesztek (Pact) – 2026-11-30
+- Consumer: order-service, 5 interakció (User: 2, Payment: 3), a contractok a pacts/ mappában
+- Provider-ellenőrzés: user-service , payment-service 
+- A lefedettség érdemben nem változik; az új tesztek a szolgáltatások közötti
+  interfészt ellenőrzik, amit a lefedettség nem mér.
+
+## Order Service : Contract (Pact) tesztek
+ 
+ PASS  src/contract/payments.client.pact.spec.ts (5.742 s)
+
+Test Suites: 2 passed, 2 total
+Tests:       5 passed, 5 total
+Snapshots:   0 total
+Time:        6.836 s
+Ran all test suites matching /pact/i.
+
+## User Service : Contract (Pact) tesztek
+
+Verifying a pact between order-service and user-service
+
+  egy létező felhasználó lekérdezése (1ms loading, 39ms verification)
+     Given létezik a user-elek azonosítójú felhasználó
+    returns a response which
+      has status code 200 (OK)
+      includes headers
+        "Content-Type" with value "application/json; charset=utf-8" (OK)
+      has a matching body (OK)
+
+  egy nem létező felhasználó lekérdezése (1ms loading, 5ms verification)
+     Given nem létezik a nincs-ilyen azonosítójú felhasználó
+    returns a response which
+      has status code 404 (OK)
+      has a matching body (OK)
+ PASS  src/contract/user.provider.pact.spec.ts (7.819 s)
+  User Service – contract ellenőrzés (provider oldal)
+    √ teljesíti az order-service szerződését (352 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        8.393 s
+Ran all test suites matching /pact/i.
+
+## Payment Service : Contract (Pact) tesztek
+
+Verifying a pact between order-service and payment-service
+
+  egy 100 000 Ft alatti fizetés (2ms loading, 75ms verification)
+    returns a response which
+      has status code 201 (OK)
+      includes headers
+        "Content-Type" with value "application/json; charset=utf-8" (OK)
+      has a matching body (OK)
+
+  egy 100 000 Ft feletti fizetés (2ms loading, 6ms verification)
+    returns a response which
+      has status code 201 (OK)
+      includes headers
+        "Content-Type" with value "application/json; charset=utf-8" (OK)
+      has a matching body (OK)
+
+  egy fizetés, amikor a bank nem elérhető (2ms loading, 5ms verification)
+    returns a response which
+      has status code 502 (OK)
+      has a matching body (OK)
+ PASS  src/contract/payment.provider.pact.spec.ts (6.107 s)
+  Payment Service – contract ellenőrzés (provider oldal)
+    √ teljesíti az order-service szerződését (244 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        6.585 s
+Ran all test suites matching /pact/i.
