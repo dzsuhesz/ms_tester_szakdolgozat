@@ -6,7 +6,9 @@
   "scripts": {
     "test": "jest",
     "start:dev": "ts-node src/main.ts",
-    "test:cov": "jest --coverage"
+    "test:cov": "jest --coverage",
+    "build": "tsc -p tsconfig.build.json",
+    "start:prod": "node dist/main.js"
   },
   "keywords": [],
   "author": "",

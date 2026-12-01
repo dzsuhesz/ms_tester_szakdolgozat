@@ -5,27 +5,86 @@ on:
   pull_request:
 
 jobs:
-  unit-tests:
+  service-tests:
+    name: Tesztek (${{ matrix.service }})
     runs-on: ubuntu-latest
-
     strategy:
       fail-fast: false
       matrix:
         service: [user-service, order-service, payment-service]
-
     defaults:
       run:
         working-directory: ${{ matrix.service }}
-
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: ${{ matrix.service }}/package-lock.json
-
       - run: npm ci
 
-      - run: npx jest --coverage --ci
+      - name: Unit tesztek
+        run: npx jest --ci --testPathIgnorePatterns "integration|pact"
+
+      - name: Integrációs tesztek
+        if: ${{ !cancelled() }}
+        run: npx jest --ci integration
+
+      - name: Contract tesztek (Pact)
+        if: ${{ !cancelled() }}
+        run: npx jest --ci pact
+
+  e2e-and-security:
+    name: E2E és biztonsági scan
+    needs: service-tests
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    env:
+      JWT_SECRET: ci-e2e-kozos-titok
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Build
+        run: |
+          for s in user-service order-service payment-service; do
+            (cd "$s" && npm ci && npm run build)
+          done
+
+      - name: Szolgáltatások indítása
+        run: |
+          mkdir -p logs
+          (cd user-service && nohup npm run start:prod > ../logs/user.log 2>&1 &)
+          (cd order-service && nohup npm run start:prod > ../logs/order.log 2>&1 &)
+          (cd payment-service && nohup npm run start:prod > ../logs/payment.log 2>&1 &)
+          for port in 3001 3002 3003; do
+            for i in $(seq 1 30); do
+              curl -sf "http://localhost:$port/health" > /dev/null && break
+              sleep 1
+            done
+            curl -sf "http://localhost:$port/health" > /dev/null || { echo "A $port-es port nem válaszol"; exit 1; }
+          done
+
+      - name: End-to-end teszt
+        run: node --test e2e/flow.test.mjs
+
+      - name: OWASP ZAP baseline scan
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p zap && chmod 777 zap
+          for port in 3001 3002 3003; do
+            docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
+              zap-baseline.py -t "http://localhost:$port/health" -r "zap-$port.html" -I
+          done
+
+      - name: Riportok és naplók feltöltése
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-zap-riportok
+          path: |
+            zap/
+            logs/
