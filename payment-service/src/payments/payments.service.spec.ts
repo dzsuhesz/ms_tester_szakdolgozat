@@ -17,7 +17,7 @@ describe('PaymentsService', () => {
   it('sikeres terhelésnél APPROVED fizetést ad vissza', async () => {
     const payment = await service.pay('user-1', 'kulcs-1', dto);
 
-    expect(payment.status).toBe('APPROVED');
+    expect(payment.result).toBe('APPROVED');
     expect(payment.orderId).toBe('order-1');
     expect(payment.userId).toBe('user-1');
     expect(providerMock.charge).toHaveBeenCalledWith(24990);
@@ -28,7 +28,7 @@ describe('PaymentsService', () => {
 
     const payment = await service.pay('user-1', 'kulcs-1', dto);
 
-    expect(payment.status).toBe('DECLINED');
+    expect(payment.result).toBe('DECLINED');
     expect(payment.reason).toBe('INSUFFICIENT_FUNDS');
   });
 
@@ -75,7 +75,7 @@ describe('PaymentsService', () => {
       await expect(service.pay('user-1', 'kulcs-1', dto)).rejects.toThrow(BadGatewayException);
 
       const retry = await service.pay('user-1', 'kulcs-1', dto);
-      expect(retry.status).toBe('APPROVED');
+      expect(retry.result).toBe('APPROVED');
       expect(providerMock.charge).toHaveBeenCalledTimes(2);
     });
   });

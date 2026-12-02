@@ -45,17 +45,17 @@ describe('User Service – contract ellenőrzés (provider oldal)', () => {
       },
 
       stateHandlers: {
-        'létezik a user-elek azonosítójú felhasználó': async () => {
-          jest.spyOn(usersService, 'findById').mockReturnValue({
-            id: 'user-elek',
-            email: 'elek@example.com',
-            name: 'Elek',
-            passwordHash: 'nem-szamit',
-            createdAt: new Date('2026-11-29T10:00:00.000Z'),
-          } as any);
-        },
+          'létezik a user-elek azonosítójú felhasználó': async () => {
+            (usersService as any).users.set('user-elek', {
+              id: 'user-elek',
+              email: 'elek@example.com',
+              name: 'Elek',
+              passwordHash: 'nem-szamit',
+              createdAt: new Date('2026-11-29T10:00:00.000Z'),
+            });
+},
         'nem létezik a nincs-ilyen azonosítójú felhasználó': async () => {
-          jest.restoreAllMocks();
+         
         },
       },
     });
