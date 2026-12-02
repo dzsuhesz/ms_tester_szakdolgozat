@@ -15,7 +15,7 @@ export class UsersClient {
     let response: Response;
     try {
       response = await fetch(`${this.baseUrl}/users/${userId}`, {
-        headers: { Authorization: `Bearer ${token}` },
+        //headers: { Authorization: `Bearer ${token}` },
         signal: AbortSignal.timeout(3000),
       });
     } catch {
