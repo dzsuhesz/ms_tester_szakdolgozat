@@ -58,7 +58,7 @@ export class UsersService {
     return {
       id: user.id,
       email: user.email,
-      name: user.name,
+      fullName: user.name,
       createdAt: user.createdAt,
     };
 

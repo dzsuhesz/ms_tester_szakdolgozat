@@ -17,7 +17,7 @@ describe('UserService', () => {
             const user = await service.create(dto);
 
             expect(user.email).toBe('elek@gmail.com');
-            expect(user.name).toBe('TesztElek');
+            expect(user.fullName).toBe('TesztElek');
             expect(user.id).toMatch(/^[0-9a-f-]{36}$/);
             expect(user.createdAt).toBeInstanceOf(Date);
         });

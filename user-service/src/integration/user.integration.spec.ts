@@ -38,7 +38,7 @@ describe('User Services - integration tests (http)', () => {
 
     it('POST /auth/register – 201, a válaszban nincs jelszó-hash', async () => {
         const res = await request(app.getHttpServer()).post('/auth/register').send(testuser).expect(201);
-        expect(res.body).toMatchObject({ email: testuser.email, name: testuser.name });
+        expect(res.body).toMatchObject({ email: testuser.email, fullName: testuser.name });
         expect(res.body.passwordHash).toBeUndefined();
     });
 
