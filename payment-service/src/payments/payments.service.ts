@@ -53,7 +53,7 @@ export class PaymentsService {
       orderId: dto.orderId,
       userId: userId,
       amount: dto.amount,
-      status: outcome.approved ? 'APPROVED' : 'DECLINED',
+      result: outcome.approved ? 'APPROVED' : 'DECLINED',
       reason: outcome.reason,
       createdAt: new Date(),
     };

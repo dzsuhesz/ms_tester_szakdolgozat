@@ -3,7 +3,7 @@ export interface Payment {
     orderId: string;
     userId: string;
     amount: number;
-    status: 'APPROVED' | 'DECLINED';
+    result: 'APPROVED' | 'DECLINED';
     reason?: string;
     createdAt: Date;
 }
