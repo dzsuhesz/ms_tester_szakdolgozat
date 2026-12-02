@@ -73,13 +73,13 @@ describe('Payment Service – integrációs tesztek (HTTP)', () => {
 
   it('POST /payments – jóváhagyott fizetés: 201, a userId a tokenből jön', async () => {
     const res = await pay(tokenElek, 'k1').expect(201);
-    expect(res.body).toMatchObject({ orderId: 'order-1', amount: 5000, status: 'APPROVED', userId: 'user-elek' });
+    expect(res.body).toMatchObject({ orderId: 'order-1', amount: 5000, result: 'APPROVED', userId: 'user-elek' });
     expect(chargeSpy).toHaveBeenCalledTimes(1);
   });
 
   it('POST /payments – 100 000 Ft felett: 201, DECLINED (üzleti elutasítás, nem hiba)', async () => {
     const res = await pay(tokenElek, 'k1', { orderId: 'order-1', amount: 150000 }).expect(201);
-    expect(res.body).toMatchObject({ status: 'DECLINED', reason: 'INSUFFICIENT_FUNDS' });
+    expect(res.body).toMatchObject({ result: 'DECLINED', reason: 'INSUFFICIENT_FUNDS' });
   });
 
   it('idempotencia – ugyanaz a kulcs kétszer: ugyanaz a fizetés, egyetlen terhelés', async () => {
@@ -126,7 +126,7 @@ describe('Payment Service – integrációs tesztek (HTTP)', () => {
     await pay(tokenElek, 'k1').expect(502);
     const retry = await pay(tokenElek, 'k1').expect(201);
 
-    expect(retry.body.status).toBe('APPROVED');
+    expect(retry.body.result).toBe('APPROVED');
     expect(chargeSpy).toHaveBeenCalledTimes(2);
   });
 
