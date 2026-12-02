@@ -11,7 +11,7 @@ export class UsersService {
     private users = new Map<string, User>();
 
     async create(dto: CreateUserDto) {
-        const email = dto.email.trim().toLowerCase();
+        const email = dto.email.trim();
 
         if (this.findByEmail(email)){
             throw new ConflictException("Email alrady registered");
