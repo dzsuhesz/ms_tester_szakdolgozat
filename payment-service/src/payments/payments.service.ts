@@ -20,7 +20,7 @@ export class PaymentsService {
   async pay(userId: string, idempotencyKey: string, dto: CreatePaymentDto): Promise<Payment> {
     const storeKey = `${userId}:${idempotencyKey}`;
     const fingerprint = `${dto.orderId}:${dto.amount}`;
-
+/*
     const previous = this.processed.get(storeKey);
     if (previous) {
       if (previous.fingerprint !== fingerprint) {
@@ -28,7 +28,7 @@ export class PaymentsService {
       }
       return previous.result;
     }
-
+*/
     const result = this.charge(userId, dto);
     this.processed.set(storeKey, { fingerprint, result });
 
