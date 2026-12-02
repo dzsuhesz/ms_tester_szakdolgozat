@@ -312,3 +312,7 @@ Tests:       1 passed, 1 total
 Snapshots:   0 total
 Time:        6.585 s
 Ran all test suites matching /pact/i.
+
+----------------------------------------------------------
+
+E2E teszt + OWASP ZAP baseline a CI-ban; ZAP: 0 magas, 0 közepes, 3 alacsony, 1 tájékoztató szolgáltatásonként
